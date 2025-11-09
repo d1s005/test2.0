@@ -1,0 +1,175 @@
+Prog.cpp
+#include <iostream>
+#include "Function1.h"
+using namespace std;
+
+int main()
+{
+    FileManager fm;
+    int choice = -1;
+    string name, newName;
+
+    while (choice != 0)
+    {
+        cout << "\n1 - Create file\n2 - Write to file\n3 - Read file\n4 - Delete file\n5 - Rename file\n6 - Show files\n0 - Exit\n";
+        cout << "Enter choice: ";
+
+        if (!(cin >> choice))
+        {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue;
+        }
+
+        cin.ignore();
+
+        if (choice == 0) break;
+
+        switch (choice)
+        {
+        case 1:
+            cout << "Enter the file name: ";
+            getline(cin, name);
+            fm.createFile(name);
+            break;
+
+        case 2:
+            cout << "Enter the file name: ";
+            getline(cin, name);
+            fm.writeFile(name);
+            break;
+
+        case 3:
+            cout << "Enter the file name: ";
+            getline(cin, name);
+            fm.readFile(name);
+            break;
+
+        case 4:
+            cout << "Enter the file name: ";
+            getline(cin, name);
+            fm.deleteFile(name);
+            break;
+
+        case 5:
+            cout << "Enter the old file name: ";
+            getline(cin, name);
+            cout << "Enter the new file name: ";
+            getline(cin, newName);
+            fm.renameFile(name, newName);
+            break;
+
+        case 6:
+            fm.showFiles();
+            break;
+
+        default:
+            cout << "Error.\n";
+            break;
+        }
+    }
+    return 0;
+}
+Function.cpp
+#include "Function1.h"
+#include <fstream>
+#include <filesystem>
+using namespace std;
+namespace fs = std::filesystem;
+
+// Создание файла
+void FileManager::createFile(const string& name)
+{
+    ofstream file(name);
+    if (file.is_open())
+        cout << "File created successfully.\n";
+    else
+        cout << "Error creating file.\n";
+}
+
+// Запись текста в файл
+void FileManager::writeFile(const string& name)
+{
+    ofstream file(name, ios::app);
+    if (!file.is_open())
+    {
+        cout << "Error opening file.\n";
+        return;
+    }
+
+    string text;
+    cout << "Enter the text you want to write: ";
+    getline(cin, text);
+
+    file << text << endl;
+    cout << "Text written successfully.\n";
+}
+
+// Чтение содержимого файла
+void FileManager::readFile(const string& name)
+{
+    ifstream file(name);
+    if (!file.is_open())
+    {
+        cout << "File not found.\n";
+        return;
+    }
+
+    string line;
+    cout << "File contents:\n";
+    while (getline(file, line))
+    {
+        cout << line << endl;
+    }
+}
+
+// Удаление файла
+void FileManager::deleteFile(const string& name)
+{
+    if (fs::remove(name))
+        cout << "File deleted successfully.\n";
+    else
+        cout << "Problem in deleting file.\n";
+}
+
+// Переименование файла
+void FileManager::renameFile(const string& oldName, const string& newName)
+{
+    try
+    {
+        fs::rename(oldName, newName);
+        cout << "File renamed successfully.\n";
+    }
+    catch (...)
+    {
+        cout << "Problem in renaming file.\n";
+    }
+}
+
+// Отображение всех файлов в текущей директории
+void FileManager::showFiles()
+{
+    string path = ".";
+    cout << "All of the files in current directory:\n";
+    for (const auto& entry : fs::directory_iterator(path))
+    {
+        cout << entry.path().filename().string() << endl;
+    }
+}
+Functiion1.h
+#pragma once
+#include <iostream>
+#include <string>
+using namespace std;
+
+
+class FileManager
+{
+public:
+    void createFile(const string& name);      // Создать файл
+    void writeFile(const string& name);       // Записать текст в файл
+    void readFile(const string& name);       // Прочитать файл
+    void deleteFile(const string& name);       // Удалить файл
+    void renameFile(const string& oldName, const string& newName); // Переименовать файл
+    void showFiles();       // Показать все файлы
+};
